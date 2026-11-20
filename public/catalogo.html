@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Painel de produtos e categorias da Loja de Roupas.">
+  <title>Catálogo | Loja de Roupas</title>
+  <link rel="stylesheet" href="./catalogo.css">
+  <script src="./catalogo-demo.js" defer></script>
+  <script src="./catalogo.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-shirt" viewBox="0 0 24 24"><path d="m16 3 5 3 1 5-4 1v9H6v-9l-4-1 1-5 5-3a4 4 0 0 0 8 0Z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 7 12 3l8 4v10l-8 4-8-4ZM4 7l8 4 8-4m-8 4v10M8 5l8 4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m13 6 5 5M4 20l1-5L16 4a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L9 19Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 5-6 7 6 7m8-14 6 7-6 7M14 4l-4 16"/></symbol>
+  </svg>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#i-shirt"></use></svg></span>
+      <div><strong>Loja de Roupas</strong><small>Painel de catálogo</small></div>
+    </div>
+    <nav aria-label="Seções do catálogo" class="navigation">
+      <button type="button" data-section="products" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg>Produtos</button>
+      <button type="button" data-section="categories"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>Categorias</button>
+    </nav>
+    <a class="api-link" id="api-link" href="/?format=json" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg> API REST<span class="visually-hidden"> (nova aba)</span></a>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <p>Catálogo <span aria-hidden="true">/</span> <strong id="section-label">Produtos</strong></p>
+      <span class="connection" id="connection" role="status">Conectando à API</span>
+    </header>
+
+    <main class="main">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-content">
+          <h1 id="page-title">Catálogo da loja</h1>
+          <p>Organize as peças, os preços e a disponibilidade da sua loja de roupas.</p>
+          <button type="button" class="button primary" id="add-button" disabled><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg><span>Novo produto</span></button>
+        </div>
+      </section>
+
+      <div id="notice" class="notice" hidden>
+        <p id="notice-text" role="status"></p>
+        <div class="notice-actions">
+          <button type="button" class="button secondary" id="retry-button" hidden>Tentar novamente</button>
+          <a href="?demo=1" class="button secondary" id="demo-link" hidden>Abrir demonstração</a>
+        </div>
+      </div>
+
+      <dl class="metrics" aria-label="Resumo do catálogo">
+        <div class="metric"><span class="metric-icon purple"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg></span><div><dt>Produtos cadastrados</dt><dd id="total-products">–</dd></div></div>
+        <div class="metric"><span class="metric-icon green"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span><div><dt>Disponíveis para venda</dt><dd id="available-products">–</dd></div></div>
+        <div class="metric"><span class="metric-icon gold"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg></span><div><dt>Categorias</dt><dd id="total-categories">–</dd></div></div>
+      </dl>
+
+      <section class="panel" aria-labelledby="list-title">
+        <div class="panel-header">
+          <div><h2 id="list-title">Produtos</h2><p id="result-count" role="status">Carregando catálogo…</p></div>
+          <div class="filters">
+            <label class="search"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span class="visually-hidden" id="search-label">Buscar produtos</span><input type="search" id="search" aria-labelledby="search-label" placeholder="Buscar produto..."></label>
+            <select id="category-filter" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option></select>
+          </div>
+        </div>
+        <div class="table-scroll" id="table-scroll" hidden>
+          <table aria-labelledby="list-title">
+            <thead id="table-head"></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="empty" hidden></p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="edit-form">
+      <div class="dialog-header">
+        <h2 id="editor-title">Novo produto</h2>
+        <button type="button" class="icon-button close" aria-label="Fechar formulário" data-close="editor"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="fields">
+        <label>Nome <input name="name" required autofocus></label>
+        <label>Descrição <textarea name="description" rows="2"></textarea></label>
+        <fieldset class="section-fields" id="product-fields">
+          <div class="field-pair">
+            <label>Categoria <select name="category_id" required></select></label>
+            <label>Preço (R$) <input name="price" type="number" min="0" max="99999999.99" step="0.01" required></label>
+          </div>
+          <label>URL da imagem <input name="image_url" type="url" placeholder="https://"></label>
+          <label class="checkbox"><input name="available" type="checkbox" checked> Disponível para venda</label>
+        </fieldset>
+        <fieldset class="section-fields" id="category-fields" hidden disabled>
+          <div class="field-pair">
+            <label>Ordem de exibição <input name="display_order" type="number" min="0" max="2147483647" step="1" value="0" required></label>
+            <label>Ícone (opcional) <input name="icon" placeholder="Ex.: 👕"></label>
+          </div>
+        </fieldset>
+        <label class="checkbox"><input name="active" type="checkbox" checked> Ativo no catálogo</label>
+        <p class="form-error" id="edit-error" role="alert" hidden></p>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="button secondary" data-close="editor">Cancelar</button>
+        <button type="submit" class="button primary">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="deletion" aria-labelledby="delete-title">
+    <form id="delete-form">
+      <div class="dialog-header"><h2 id="delete-title">Confirmar exclusão</h2></div>
+      <div class="fields">
+        <p id="delete-description"></p>
+        <p class="form-error" id="delete-error" role="alert" hidden></p>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="button secondary" data-close="deletion" autofocus>Cancelar</button>
+        <button type="submit" class="button danger">Excluir</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="authorization" aria-labelledby="authorization-title">
+    <form id="authorization-form">
+      <div class="dialog-header"><h2 id="authorization-title">Editar catálogo</h2></div>
+      <div class="fields">
+        <label>Senha de edição <input type="password" name="password" required autocomplete="current-password" autofocus></label>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="button secondary" data-close="authorization">Cancelar</button>
+        <button type="submit" class="button primary">Continuar</button>
+      </div>
+    </form>
+  </dialog>
+  <p class="toast" id="toast" role="status" hidden></p>
+</body>
+</html>
