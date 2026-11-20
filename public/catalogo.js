@@ -4,13 +4,15 @@
   const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const state = { section: 'products', categories: [], products: [], ready: false };
   const sections = {
-    products: { title: 'Produtos', noun: 'produto', newLabel: 'Novo produto', columns: ['Produto', 'Categoria', 'Preço', 'Situação', 'Ações'] },
+    products: { title: 'Produtos', noun: 'produto', newLabel: 'Novo produto', columns: ['Produto', 'Categoria', 'Preço', 'Estoque', 'Situação', 'Ações'] },
     categories: { title: 'Categorias', noun: 'categoria', newLabel: 'Nova categoria', columns: ['Categoria', 'Ordem', 'Produtos', 'Situação', 'Ações'] },
   };
   const search = byId('search');
   const categoryFilter = byId('category-filter');
   const editor = byId('editor');
   const editForm = byId('edit-form');
+  const sizes = ['PP', 'P', 'M', 'G', 'GG', 'XG', ...Array.from({ length: 15 }, (_, i) => String(34 + i))];
+  editForm.elements.size.append(...sizes.map((size) => new Option(size, size)));
   const deletion = byId('deletion');
   const deleteForm = byId('delete-form');
   const authorization = byId('authorization');
@@ -114,7 +116,8 @@
       state.ready = true;
       updateCategoryOptions(categoryFilter, 'Todas as categorias', categoryFilter.value);
       byId('total-products').textContent = products.length;
-      byId('available-products').textContent = products.filter((product) => product.available && product.active && categories.some((category) => category.id === product.category_id && category.active)).length;
+      byId('available-products').textContent = products.filter((product) => product.available && product.active &&
+        product.stock !== 0 && categories.some((category) => category.id === product.category_id && category.active)).length;
       byId('total-categories').textContent = categories.length;
       setConnection(demo ? 'Demonstração local' : 'API conectada', demo ? 'demo' : 'connected');
       showNotice(demo ? 'Dados de exemplo. As alterações desta demonstração ficam neste navegador.' : '');
@@ -157,6 +160,8 @@
       cell.append(element('span', 'Categoria inativa', 'badge warning'));
     } else if (product && !record.available) {
       cell.append(element('span', 'Indisponível', 'badge warning'));
+    } else if (product && record.stock === 0) {
+      cell.append(element('span', 'Sem estoque', 'badge warning'));
     } else {
       cell.append(element('span', product ? 'Disponível' : 'Ativa', 'badge positive'));
     }
@@ -169,7 +174,8 @@
     const category = product ? state.categories.find((entry) => entry.id === record.category_id) : null;
     row.append(itemCell(record, product));
     if (product) {
-      row.append(element('td', category?.name || '—'), element('td', currency.format(record.price), 'price'));
+      row.append(element('td', category?.name || '—'), element('td', currency.format(record.price), 'price'),
+        element('td', record.stock ?? '—'));
     } else {
       const linkedProducts = state.products.filter((entry) => entry.category_id === record.id).length;
       row.append(element('td', record.display_order), element('td', linkedProducts));
@@ -205,7 +211,7 @@
     const term = normalize(search.value.trim());
     const categoryId = product ? categoryFilter.value : '';
     const records = state.ready ? state[resource].filter((record) => {
-      const matchesSearch = normalize(record.name).includes(term) || normalize(record.description).includes(term);
+      const matchesSearch = [record.name, record.description, record.sku].some((value) => normalize(value).includes(term));
       return matchesSearch && (!categoryId || record.category_id === categoryId);
     }) : [];
 
@@ -255,7 +261,7 @@
       return;
     }
 
-    editTarget = { resource, id: record?.id };
+    editTarget = { resource, id: record?.id, record };
     editForm.reset();
     setFormError('edit-error');
     byId('editor-title').textContent = record ? `Editar ${sections[resource].noun}` : sections[resource].newLabel;
@@ -269,6 +275,12 @@
     if (product) {
       updateCategoryOptions(fields.category_id, 'Selecione uma categoria', record?.category_id || categoryFilter.value);
       fields.price.value = record?.price ?? '';
+      fields.price.min = record?.price === 0 ? '0' : '0.01';
+      fields.sku.value = record?.sku || '';
+      fields.stock.value = record?.stock ?? 0;
+      fields.size.value = record?.size || '';
+      fields.color.value = record?.color || '';
+      fields.brand.value = record?.brand || '';
       fields.image_url.value = record?.image_url || '';
       fields.available.checked = record?.available ?? true;
     } else {
@@ -314,7 +326,13 @@
     if (editTarget.resource === 'products') {
       const imageUrl = fields.image_url.value.trim();
       if (imageUrl && !/^https?:\/\//i.test(imageUrl)) return setFormError('edit-error', 'Informe uma URL de imagem com HTTP ou HTTPS.');
-      Object.assign(payload, { category_id: fields.category_id.value, price: fields.price.valueAsNumber, image_url: imageUrl || null, available: fields.available.checked });
+      const previous = editTarget.record;
+      Object.assign(payload, { image_url: imageUrl || null, available: fields.available.checked,
+        size: fields.size.value || null, color: fields.color.value.trim() || null, brand: fields.brand.value.trim() || null });
+      if (!previous || fields.category_id.value !== previous.category_id) payload.category_id = fields.category_id.value;
+      if (!previous || fields.price.valueAsNumber !== previous.price) payload.price = fields.price.valueAsNumber;
+      if (!previous || fields.stock.valueAsNumber !== (previous.stock ?? 0)) payload.stock = fields.stock.valueAsNumber;
+      if (fields.sku.value.trim()) payload.sku = fields.sku.value.trim();
     } else {
       Object.assign(payload, { icon: fields.icon.value.trim() || null, display_order: fields.display_order.valueAsNumber });
     }

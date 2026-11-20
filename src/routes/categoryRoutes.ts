@@ -1,18 +1,10 @@
 import { Router } from "express";
-import categoryController from "../controller/Categorycontroller.js";
+import type { CategoryController } from "../controller/Categorycontroller.js";
+import { crudRoutes } from "./crudRoutes.js";
 
-const router = Router();
-
-router.get("/", categoryController.getAll);
-
-router.get("/search/:keyword", categoryController.searchbyKeyword);
-
-router.get("/:id", categoryController.getById);
-
-router.post("/", categoryController.create);
-
-router.put("/:id", categoryController.update);
-
-router.delete("/:id", categoryController.remove);
-
-export default router;
+export function categoryRoutes(controller: CategoryController) {
+    const router = Router();
+    router.get("/search/:keyword", controller.search);
+    router.use(crudRoutes(controller));
+    return router;
+}

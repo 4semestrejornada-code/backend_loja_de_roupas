@@ -1,0 +1,26 @@
+name: Verificar API
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:coverage
+      - name: Testar com Supabase
+        env:
+          TEST_SUPABASE_URL: ${{ secrets.TEST_SUPABASE_URL }}
+          TEST_SUPABASE_SECRET_KEY: ${{ secrets.TEST_SUPABASE_SECRET_KEY }}
+        run: |
+          if [ -n "$TEST_SUPABASE_URL" ] && [ -n "$TEST_SUPABASE_SECRET_KEY" ]; then
+            npm run test:supabase
+          fi

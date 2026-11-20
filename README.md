@@ -1,353 +1,163 @@
-# Clothing Store System - API
+# Clothing Store System
 
-API REST para o **módulo de catálogo de uma loja de roupas**, desenvolvida como Atividade Prática Supervisionada (APS) da disciplina de Desenvolvimento Back-End (4º período de Engenharia de Software - Campus SJP).
+API REST para gerenciar catálogo, estoque, clientes e pedidos de uma loja de roupas. Projeto da disciplina de Desenvolvimento Back-End, 4º período de Engenharia de Software do Campus SJP.
 
-Para apresentar agora, abra [public/catalogo.html](public/catalogo.html) no navegador. O modo demonstração traz produtos e categorias de exemplo e guarda as alterações no navegador. Com o servidor e o Supabase configurados, o mesmo painel consulta e altera os registros reais pela API.
+**Equipe** · Douglas Henrique Pereira Felix, Alisson de Oliveira da Silva e Felipe Teixeira.
 
-## 1. Descrição do projeto
+## Como rodar
 
-**Problema:** uma loja de roupas precisa manter seu catálogo organizado: saber quais peças vende, em quais categorias elas estão, quanto custam e se estão disponíveis para venda.
+Use Node.js 24. Na pasta que contém o `package.json`, instale as dependências e copie o arquivo de configuração.
 
-**Domínio:** loja de roupas. As peças (produtos) são organizadas em categorias, como Calças, Camisetas, Jaquetas, Moletons, Shorts e Acessórios.
-
-**Objetivo da API:** permitir o cadastro, a consulta, a atualização e a exclusão de categorias e produtos, com os dados persistidos no Supabase (PostgreSQL). A API pode servir de back-end para uma vitrine virtual, um painel administrativo ou um sistema de autoatendimento da loja.
-
-## 2. Integrantes da equipe
-
-- Douglas Henrique Pereira Felix
-- Alisson de Oliveira da Silva
-- Felipe Teixeira
-
-## 3. Tecnologias utilizadas
-
-- Node.js
-- TypeScript
-- Express
-- HTML, CSS e JavaScript para o painel de catálogo
-- Supabase (`@supabase/supabase-js`)
-- PostgreSQL
-- tsx (execução do TypeScript em desenvolvimento)
-- Postman (testes da API)
-- Visual Studio Code (configuração de depuração em `.vscode/launch.json`)
-- Git
-
-## 4. Entidades e relacionamento
-
-### Categoria (`categories`)
-
-| Atributo | Tipo | Descrição |
-|---|---|---|
-| id | UUID | Identificador único (gerado automaticamente) |
-| name | texto | Nome da categoria (obrigatório) |
-| description | texto | Descrição da categoria |
-| icon | texto | Ícone/emoji da categoria |
-| display_order | inteiro | Ordem de exibição |
-| active | booleano | Indica se a categoria está ativa |
-| created_at | data/hora | Data de criação (automática) |
-
-### Produto (`products`)
-
-| Atributo | Tipo | Descrição |
-|---|---|---|
-| id | UUID | Identificador único (gerado automaticamente) |
-| category_id | UUID | Categoria à qual o produto pertence (chave estrangeira, obrigatório) |
-| name | texto | Nome do produto (obrigatório) |
-| title | texto | Cópia do nome, preenchida automaticamente pela API (compatibilidade com a estrutura original) |
-| description | texto | Descrição do produto |
-| price | numérico | Preço (obrigatório, maior ou igual a zero) |
-| image_url | texto | URL da imagem do produto |
-| available | booleano | Indica se o produto está disponível para venda |
-| active | booleano | Indica se o produto está ativo no catálogo |
-| created_at | data/hora | Data de criação (automática) |
-
-### Relacionamento
-
-Uma **Categoria** pode possuir vários **Produtos**, e cada **Produto** pertence a uma única **Categoria** (relacionamento 1:N).
-
-O relacionamento é garantido no banco por uma chave estrangeira: `products.category_id` referencia `categories.id`. Por isso:
-
-- não é possível cadastrar um produto com uma categoria inexistente;
-- não é possível excluir uma categoria que ainda possui produtos vinculados.
-
-## 5. Estrutura do projeto
-
-```
-src/
-├── config/
-│   └── supabase.ts            # Conexão com o Supabase
-├── controller/
-│   ├── Categorycontroller.ts  # Regras HTTP, validações e respostas de categorias
-│   └── Productcontroller.ts   # Regras HTTP, validações e respostas de produtos
-├── model/
-│   ├── Category.ts            # Interface (formato dos dados) de categoria
-│   └── Product.ts             # Interface (formato dos dados) de produto
-├── repositories/
-│   ├── CategoryRepository.ts  # Consultas à tabela categories no Supabase
-│   └── ProductRepository.ts   # Consultas à tabela products no Supabase
-├── routes/
-│   ├── categoryRoutes.ts      # Rotas /categories
-│   └── productRoutes.ts       # Rotas /products
-├── utils/
-│   ├── httpError.ts           # Conversão de erros do banco em respostas HTTP
-│   └── validation.ts          # Funções auxiliares de validação
-├── app.ts                     # Configuração do Express e registro das rotas
-└── server.ts                  # Inicialização do servidor
-supabase/                      # Scripts SQL do banco de dados
-public/                        # Painel de produtos e categorias
-postman/collections/clothing-store-API/   # Coleção do Postman (formato de arquivos)
-.vscode/launch.json            # Configuração para depurar a API no VS Code
+```powershell
+npm ci
+Copy-Item .env.example .env
 ```
 
-Fluxo de uma requisição:
-
-```
-Cliente → server.ts/app.ts → routes → controller → repository → Supabase (PostgreSQL)
-```
-
-- **Routes:** associam cada método HTTP e URL à função do controller.
-- **Controllers:** validam os dados recebidos, chamam o repositório e definem o código HTTP da resposta.
-- **Repositories:** executam as consultas no banco pelo cliente do Supabase.
-- **Models:** descrevem o formato dos dados (interfaces TypeScript) usados pelos controllers e repositórios.
-
-## 6. Configuração e execução
-
-Para executar o servidor com o banco, use Node.js 24 e um projeto criado no [Supabase](https://supabase.com).
-
-1. Clone o repositório:
-
-```bash
-git clone https://github.com/SEU-USUARIO/clothing_store_system_sjp.git
-cd clothing_store_system_sjp
-```
-
-2. Instale as dependências:
-
-```bash
-npm install
-```
-
-3. Configure as variáveis de ambiente copiando o arquivo de exemplo e preenchendo os valores (veja a seção 7):
-
-```bash
-cp .env.example .env
-```
-
-4. Crie as tabelas no Supabase executando os scripts da pasta `supabase/` no **SQL Editor** (veja a seção 8).
-
-5. Inicie a aplicação em modo de desenvolvimento:
-
-```bash
-npm run dev
-```
-
-Abra `http://localhost:3000` para usar o catálogo. No Postman, o mesmo endereço retorna a identificação da API em JSON. O endereço `http://localhost:3000/?format=json` retorna o JSON também no navegador.
-
-Para depurar no VS Code, use a configuração **Debug API** (menu Executar e Depurar), que já carrega o `.env`.
-
-Para gerar e executar a versão compilada:
-
-```bash
-npm run build
-npm start
-```
-
-Use `http://localhost:3000/catalogo.html?demo=1` para acessar os dados de exemplo com o servidor aberto.
-
-## 7. Variáveis de ambiente
-
-| Variável | Descrição |
+| Variável | Valor esperado |
 |---|---|
-| `SUPABASE_URL` | URL do projeto no Supabase (Project Settings → API) |
-| `SUPABASE_SECRET_KEY` | Chave secreta do projeto (Project Settings → API Keys) |
-| `CATALOG_WRITE_PASSWORD` | Senha de edição do catálogo. Obrigatória para permitir alterações no Vercel e opcional no ambiente local |
-| `PORT` | Porta do servidor (padrão: 3000) |
+| `SUPABASE_URL` | URL do projeto Supabase |
+| `SUPABASE_SECRET_KEY` | Chave secreta do Supabase, usada pelo servidor |
+| `CATALOG_WRITE_PASSWORD` | Senha da API para clientes e pedidos e para edição do catálogo publicada na Vercel |
+| `PORT` | Porta do servidor. Padrão `3000` |
 
-O arquivo `.env.example` contém apenas valores de exemplo:
+Execute os scripts no SQL Editor do **projeto Supabase da loja de roupas**.
 
-```
-SUPABASE_URL=https://SEU-PROJETO.supabase.co
-SUPABASE_SECRET_KEY=sua_chave_secreta
-CATALOG_WRITE_PASSWORD=
-PORT=3000
-```
-
-**Importante:** o arquivo `.env` com as credenciais reais está listado no `.gitignore` e **não deve ser enviado ao repositório**.
-
-## 8. Banco de dados
-
-O banco utiliza duas tabelas no schema `public` do Supabase:
-
-```
-categories (1) ────< (N) products
-    id  ◄──────────────── category_id
-```
-
-Em um projeto novo do Supabase, execute os scripts no **SQL Editor**, na ordem abaixo.
-
-| Ordem | Script | Obrigatório? | Finalidade |
-|---|---|---|---|
-| 1 | `01_tabelas.sql` | Sim | Cria as tabelas, o relacionamento, o índice e habilita RLS |
-| 2 | `02_dados_exemplo.sql` | Não | Insere quatro categorias e quatro produtos para a apresentação |
-
-Estrutura principal (resumo do `01_tabelas.sql`):
-
-```sql
-create table public.categories (
-    id uuid primary key default gen_random_uuid(),
-    name text not null,
-    description text,
-    icon text,
-    display_order integer not null default 0,
-    active boolean not null default true,
-    created_at timestamptz not null default now()
-);
-
-create table public.products (
-    id uuid primary key default gen_random_uuid(),
-    category_id uuid not null references public.categories (id)
-        on update cascade on delete restrict,
-    name text not null,
-    title text,
-    description text,
-    price numeric(10, 2) not null check (price >= 0),
-    image_url text,
-    available boolean not null default true,
-    active boolean not null default true,
-    created_at timestamptz not null default now()
-);
-```
-
-## 9. Documentação dos endpoints
-
-### Geral
-
-| Método | Endpoint | Descrição |
+| Ordem | Arquivo | Finalidade |
 |---|---|---|
-| GET | `/` | Retorna o nome e a versão da API para clientes JSON e abre o catálogo no navegador |
+| 1 | [01_tabelas.sql](supabase/01_tabelas.sql) | Cria categorias e produtos, com UUIDs, chave estrangeira e RLS |
+| 2 | [02_dados_exemplo.sql](supabase/02_dados_exemplo.sql) | Opcional. Cadastra quatro peças para demonstração |
+| 3 | [03_clientes_pedidos_estoque.sql](supabase/03_clientes_pedidos_estoque.sql) | Atualiza produtos, cria clientes, pedidos, itens e a função de movimentação de estoque |
+| 4 | [04_estoque_exemplo.sql](supabase/04_estoque_exemplo.sql) | Opcional. Preenche os dados de estoque das peças de exemplo |
 
-### Categorias
+A migração `03` preserva os produtos já cadastrados e gera um SKU para cada um. Ela inicializa o estoque em zero. Se o banco já tiver categorias com o mesmo nome, confira os registros antes de aplicar a migração, pois o novo índice trata maiúsculas e minúsculas como equivalentes.
 
-| Método | Endpoint | Descrição | Corpo da requisição |
-|---|---|---|---|
-| GET | `/categories` | Lista todas as categorias, ordenadas por `display_order` | - |
-| GET | `/categories/:id` | Consulta uma categoria pelo ID | - |
-| GET | `/categories/search/:keyword` | Pesquisa categorias por palavra-chave no nome ou na descrição | - |
-| POST | `/categories` | Cadastra uma nova categoria | `name` (obrigatório), `description`, `icon`, `display_order`, `active` |
-| PUT | `/categories/:id` | Atualiza uma categoria | Um ou mais campos da categoria |
-| DELETE | `/categories/:id` | Remove uma categoria (somente se não houver produtos vinculados) | - |
+Inicie a API com `npm run dev`. Para executar a compilação, use `npm run build` seguido de `npm start`.
 
-### Produtos
-
-| Método | Endpoint | Descrição | Corpo da requisição |
-|---|---|---|---|
-| GET | `/products` | Lista todos os produtos, ordenados por nome | - |
-| GET | `/products/:id` | Consulta um produto pelo ID | - |
-| POST | `/products` | Cadastra um novo produto | `category_id`, `name` e `price` (obrigatórios), `description`, `image_url`, `available`, `active` |
-| PUT | `/products/:id` | Atualiza um produto | Um ou mais campos do produto |
-| DELETE | `/products/:id` | Remove um produto | - |
-
-### Validações
-
-- Os IDs informados na URL devem ser UUIDs válidos.
-- `name` é obrigatório na criação e não pode ser vazio (até 100 caracteres em categorias e 150 em produtos).
-- `price` deve ser um número maior ou igual a zero.
-- `category_id` deve ser um UUID de uma categoria existente.
-- `image_url` vazio é gravado como sem imagem.
-- `display_order` deve ser um número inteiro maior ou igual a zero.
-- `active` e `available` devem ser `true` ou `false`.
-- No `PUT`, é preciso enviar ao menos um campo válido. Campos não previstos são ignorados.
-
-### Códigos de resposta HTTP
-
-| Código | Quando ocorre |
+| Endereço | Conteúdo |
 |---|---|
-| 200 OK | Consulta, atualização ou exclusão realizada com sucesso |
-| 201 Created | Registro criado com sucesso |
-| 400 Bad Request | ID inválido, dados inválidos, JSON mal formatado ou categoria inexistente informada no produto |
-| 404 Not Found | Registro ou rota não encontrados |
-| 409 Conflict | Tentativa de excluir uma categoria que possui produtos vinculados |
-| 500 Internal Server Error | Erro inesperado no servidor ou no banco de dados |
+| [`http://localhost:3000`](http://localhost:3000) | Painel de produtos e categorias |
+| [`http://localhost:3000/api-docs`](http://localhost:3000/api-docs) | Swagger interativo |
+| [`http://localhost:3000/api-docs.json`](http://localhost:3000/api-docs.json) | Especificação OpenAPI |
+| [`http://localhost:3000/catalogo.html?demo=1`](http://localhost:3000/catalogo.html?demo=1) | Dados de exemplo armazenados no navegador |
 
-## 10. Exemplos de requisições
+Para abrir a demonstração sem servidor, abra [public/catalogo.html](public/catalogo.html) diretamente no navegador.
 
-### Criar categoria: `POST /categories`
+## Banco e regras de negócio
+
+| Entidade | Principais campos | Relação |
+|---|---|---|
+| `categories` | `name`, `description`, `display_order`, `active` | Uma categoria contém vários produtos |
+| `products` | `category_id`, `sku`, `name`, `price`, `stock`, `size`, `color`, `brand` | Cada produto pertence a uma categoria |
+| `customers` | `name`, `email`, `cpf`, `phone`, `active` | Um cliente pode fazer vários pedidos |
+| `orders` | `customer_id`, `status`, `payment_method`, `shipping_address`, `total` | Cada pedido pertence a um cliente |
+| `order_items` | `order_id`, `product_id`, `quantity`, `unit_price` | Cada item vincula um produto a um pedido |
+
+- Nome da categoria, SKU, e-mail e CPF são únicos. O CPF é armazenado como texto com 11 dígitos. O SKU é gerado automaticamente quando omitido.
+- Produtos usam preço positivo com até duas casas decimais e estoque inteiro a partir de zero. Para cadastrar ou mover peças, a categoria precisa estar ativa. Tamanhos aceitos incluem `PP`, `P`, `M`, `G`, `GG`, `XG` e numeração de 34 a 48.
+- Pedidos exigem cliente ativo, produtos disponíveis e saldo de estoque. Cada pedido aceita até 100 produtos distintos, com até 10 unidades por produto.
+- Criar o pedido reserva o estoque. Alterar os itens de um pedido pendente ajusta a diferença. Cancelar ou excluir um pedido pendente devolve a reserva. O preço unitário é registrado no item, o total é calculado no banco e todas as alterações de saldo ocorrem na mesma transação do pedido.
+- O status começa em `pending` e avança para `paid`, `shipped` e `delivered`. O status `cancelled` pode partir de `pending` ou `paid`. Pedidos cancelados e entregues são finalizados. A exclusão fica disponível para pedidos pendentes e cancelados.
+- Vínculos impedem excluir categorias com produtos, clientes com pedidos e produtos com itens de pedido. Excluir um pedido elegível também exclui seus itens.
+
+## Endpoints
+
+| Recurso | Listar | Consultar por UUID | Criar | Atualizar | Excluir |
+|---|---|---|---|---|---|
+| Categorias | `GET /categories` | `GET /categories/:id` | `POST /categories` | `PUT /categories/:id` | `DELETE /categories/:id` |
+| Produtos | `GET /products` | `GET /products/:id` | `POST /products` | `PUT /products/:id` | `DELETE /products/:id` |
+| Clientes | `GET /customers` | `GET /customers/:id` | `POST /customers` | `PUT /customers/:id` | `DELETE /customers/:id` |
+| Pedidos | `GET /orders` | `GET /orders/:id` | `POST /orders` | `PUT /orders/:id` | `DELETE /orders/:id` |
+
+`GET /categories/search/:keyword` pesquisa no nome ou na descrição. O `PUT` atualiza os campos enviados. Os itens são gerenciados pelo corpo do pedido.
+
+Consultas de clientes e pedidos, além das alterações nesses recursos, exigem o cabeçalho `X-Catalog-Password` com a senha codificada por `encodeURIComponent`. O mesmo cabeçalho autoriza gravações no catálogo quando a senha está configurada. No Swagger, use **Authorize** para informar o valor codificado.
+
+| HTTP | Situação |
+|---|---|
+| `200` | Consulta, alteração ou exclusão concluída |
+| `201` | Registro criado |
+| `400` | Identificador, JSON ou campo inválido |
+| `401` | Senha ausente ou incorreta |
+| `404` | Registro ou rota ausente |
+| `409` | Registro duplicado ou vinculado |
+| `422` | Operação bloqueada por estoque, disponibilidade ou status |
+| `503` | Configuração de banco ou senha ausente |
+
+### Exemplos JSON
+
+**`POST /categories`**
+
+```json
+{ "name": "Acessórios", "display_order": 5 }
+```
+
+**`POST /products`**
 
 ```json
 {
-  "name": "Calças",
-  "description": "Calças jeans, de moletom, sociais e esportivas.",
-  "icon": "👖",
-  "display_order": 1,
-  "active": true
+  "category_id": "e0110000-0000-4000-8000-000000000001",
+  "name": "Camiseta Básica",
+  "sku": "CAM-BAS-PRT-M",
+  "price": 59.90,
+  "size": "M",
+  "color": "Preto",
+  "stock": 20
 }
 ```
 
-Resposta `201 Created`:
+**`POST /customers`**
 
 ```json
-{
-  "id": "0b8f5c1e-3d2a-4c7b-9f10-2a6e8d4c1b53",
-  "name": "Calças",
-  "description": "Calças jeans, de moletom, sociais e esportivas.",
-  "icon": "👖",
-  "display_order": 1,
-  "active": true,
-  "created_at": "2026-09-23T14:30:00.000Z"
-}
+{ "name": "Cliente Exemplo", "email": "cliente@example.com", "cpf": "00000000000" }
 ```
 
-### Atualizar categoria: `PUT /categories/:id`
+**`POST /orders`**
 
 ```json
 {
-  "description": "Calças jeans, de moletom e de sarja.",
-  "display_order": 2
-}
-```
-
-### Criar produto: `POST /products`
-
-```json
-{
-  "category_id": "0b8f5c1e-3d2a-4c7b-9f10-2a6e8d4c1b53",
-  "name": "Calça de Moletom",
-  "description": "Calça de moletom unissex com elástico e cordão na cintura.",
-  "price": 119.90,
-  "image_url": "https://exemplo.com/imagens/calca-moletom.jpg",
-  "available": true,
-  "active": true
-}
-```
-
-### Atualizar produto: `PUT /products/:id`
-
-```json
-{
-  "price": 99.90,
-  "available": false
-}
-```
-
-### Exemplo de erro de validação (`400 Bad Request`)
-
-```json
-{
-  "message": "Dados inválidos.",
-  "errors": [
-    "O campo 'name' é obrigatório e deve ser um texto não vazio.",
-    "O campo 'price' é obrigatório e deve ser um número maior ou igual a zero."
+  "customer_id": "11111111-1111-4111-8111-111111111111",
+  "payment_method": "pix",
+  "items": [
+    { "product_id": "e0120000-0000-4000-8000-000000000001", "quantity": 2 }
   ]
 }
 ```
 
-### Testes com o Postman
+Use os UUIDs retornados nos cadastros correspondentes. Com o preço unitário de R$ 59,90, o pedido retorna `status: "pending"` e `total: 119.80`.
 
-A pasta `postman/collections/clothing-store-API` contém todas as requisições da API, no formato de arquivos do Postman (workspace local configurado em `.postman/resources.yaml`). Abra a pasta do projeto no Postman ou importe a pasta da coleção, e substitua `<id-da-categoria>` e `<id-do-produto>` por IDs reais do seu banco.
+Para demonstrar a sequência completa pelo Postman, importe [Clothing Store System - API.postman_collection.json](<Clothing Store System - API.postman_collection.json>), preencha `baseUrl` e `catalogPassword` nas variáveis da coleção e execute as pastas 0 a 5 na ordem. A sequência cria os registros, cancela o pedido e apaga os registros criados.
 
-## 11. Publicação no Vercel
+## Arquitetura e tecnologias
 
-1. Importe o repositório do GitHub e selecione **Express** como framework, com Node.js 24 e a pasta que contém `package.json` como raiz do projeto.
-2. Configure `SUPABASE_URL`, `SUPABASE_SECRET_KEY` e `CATALOG_WRITE_PASSWORD` em **Environment Variables**. A chave do Supabase é usada pelo servidor. Escolha uma senha exclusiva para edição do catálogo.
-3. Faça o deploy e abra a URL do projeto. A edição pede a senha no primeiro cadastro, alteração ou exclusão. Para editar via Postman, envie a senha no cabeçalho `X-Catalog-Password`, codificada como `encodeURIComponent(senha)`.
+- **Node.js 24, TypeScript 5.9 e Express 5** na API. **Supabase/PostgreSQL** na persistência.
+- **`src/routes/` e `src/controller/`** registram URLs, recebem requisições e devolvem respostas HTTP.
+- **`src/services/` e `src/model/`** validam entrada, verificam vínculos e aplicam regras de negócio.
+- **`src/repositories/`** encapsula o acesso ao Supabase e chama a função SQL de pedidos. Os services recebem os repositórios no construtor para permitir testes isolados.
+- **`src/docs/` e `public/`** servem a especificação OpenAPI e o painel HTML, CSS e JavaScript.
+- **GitHub Actions** instala as dependências, compila e executa os testes com cobertura em pushes e pull requests.
 
-Documentação de referência: [Express no Vercel](https://vercel.com/docs/frameworks/backend/express) e [chaves de API do Supabase](https://supabase.com/docs/guides/api/api-keys).
+## Testes
+
+```bash
+npm run typecheck
+npm run test:unit
+npm run test:integration
+npm run test:coverage
+```
+
+Os testes unitários exercitam os services com mocks dos repositórios. Os testes de integração local usam Supertest no Express e respostas PostgREST simuladas. O Vitest aplica mínimo de 60% em instruções, branches, funções e linhas. O relatório HTML é gerado em `coverage/index.html`.
+
+| Métrica | Cobertura local |
+|---|---:|
+| Instruções | 95,69% |
+| Ramificações | 88,32% |
+| Funções | 99,05% |
+| Linhas | 98,13% |
+
+Os 25 testes locais passaram.
+
+Para validar persistência, cancelamento, concorrência e estoque com o Supabase real, aplique as migrações `01` e `03` a um projeto de testes, copie `.env.test.example` para `.env.test`, preencha as duas variáveis e rode `npm run test:supabase`. A suíte usa identificadores próprios e limpa os registros que cria.
+
+## Publicação
+
+No Vercel, aponte a raiz para a pasta com o `package.json`, use Node.js 24 e configure `SUPABASE_URL`, `SUPABASE_SECRET_KEY` e `CATALOG_WRITE_PASSWORD` nas variáveis do projeto. O Express é exportado por `src/app.ts`. Com o deploy ativo, abra `/api-docs` para verificar os endpoints.

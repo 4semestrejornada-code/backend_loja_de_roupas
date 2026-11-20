@@ -1,16 +1,6 @@
-import { Router } from "express";
-import productController from "../controller/Productcontroller.js";
+import type { ProductController } from "../controller/Productcontroller.js";
+import { crudRoutes } from "./crudRoutes.js";
 
-const router = Router();
-
-router.get("/", productController.getAll);
-
-router.get("/:id", productController.getById);
-
-router.post("/", productController.create);
-
-router.put("/:id", productController.update);
-
-router.delete("/:id", productController.remove);
-
-export default router;
+export function productRoutes(controller: ProductController) {
+    return crudRoutes(controller);
+}

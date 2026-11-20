@@ -9,10 +9,10 @@ const clothingDemo = (() => {
       { id: 'jaquetas', name: 'Jaquetas', description: 'Jaquetas para usar em camadas.', icon: '🧥', display_order: 4, active: true },
     ],
     products: [
-      { id: 'calca-jeans', category_id: 'calcas', name: 'Calça Jeans Reta', description: 'Denim azul com corte reto', price: 149.90, available: true, active: true, image_url: photo('1542272604-787c3835535d') },
-      { id: 'camiseta-branca', category_id: 'camisetas', name: 'Camiseta Básica Branca', description: 'Algodão com gola redonda', price: 59.90, available: true, active: true, image_url: photo('1521572163474-6864f9cf17ab') },
-      { id: 'jaqueta-jeans', category_id: 'jaquetas', name: 'Jaqueta Jeans Clássica', description: 'Fechamento em botões de metal', price: 219.90, available: false, active: true, image_url: photo('1543076447-215ad9ba6923') },
-      { id: 'moletom', category_id: 'moletons', name: 'Moletom com Capuz', description: 'Modelagem ampla e forro felpado', price: 129.90, available: true, active: true, image_url: photo('1556821840-3a63f95609a7') },
+      { id: 'calca-jeans', category_id: 'calcas', name: 'Calça Jeans Reta', description: 'Denim azul com corte reto', price: 149.90, sku: 'CAL-JNS-AZU-40', size: '40', color: 'Azul', stock: 12, available: true, active: true, image_url: photo('1542272604-787c3835535d') },
+      { id: 'camiseta-branca', category_id: 'camisetas', name: 'Camiseta Básica Branca', description: 'Algodão com gola redonda', price: 59.90, sku: 'CAM-BAS-BRA-M', size: 'M', color: 'Branco', stock: 20, available: true, active: true, image_url: photo('1521572163474-6864f9cf17ab') },
+      { id: 'jaqueta-jeans', category_id: 'jaquetas', name: 'Jaqueta Jeans Clássica', description: 'Fechamento em botões de metal', price: 219.90, sku: 'JAQ-JNS-AZU-M', size: 'M', color: 'Azul', stock: 5, available: false, active: true, image_url: photo('1543076447-215ad9ba6923') },
+      { id: 'moletom', category_id: 'moletons', name: 'Moletom com Capuz', description: 'Modelagem ampla e forro felpudo', price: 129.90, sku: 'MOL-CAP-CIN-G', size: 'G', color: 'Cinza', stock: 10, available: true, active: true, image_url: photo('1556821840-3a63f95609a7') },
     ],
   };
 

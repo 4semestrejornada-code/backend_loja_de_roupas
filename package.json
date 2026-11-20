@@ -1,31 +1,40 @@
 {
   "name": "clothing_store_system",
   "version": "1.0.0",
-  "description": "API REST de catálogo para uma loja de roupas - APS da disciplina de Desenvolvimento Back-End, 4P - Engenharia de Software - Campus SJP",
+  "description": "API REST para catálogo, estoque, clientes e pedidos de uma loja de roupas.",
   "keywords": [
     "back-end",
-    "ts",
-    "js",
-    "API",
-    "clothing-store",
-    "store",
-    "microservice"
+    "typescript",
+    "api",
+    "clothing-store"
   ],
   "license": "ISC",
   "author": "Douglas Henrique Pereira Felix, Alisson de Oliveira da Silva, Felipe Teixeira",
   "type": "module",
   "main": "dist/server.js",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "node --watch --env-file-if-exists=.env --import=tsx/esm src/server.ts",
     "build": "tsc",
-    "start": "node --env-file-if-exists=.env dist/server.js"
+    "typecheck": "tsc --noEmit",
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:coverage": "vitest run --coverage",
+    "test:supabase": "node --env-file-if-exists=.env.test node_modules/vitest/vitest.mjs run --config vitest.supabase.config.ts"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^26.2.0",
+    "@types/supertest": "^7.2.1",
+    "@vitest/coverage-v8": "5.0.5",
+    "supertest": "^7.3.1",
     "tsx": "^4.23.12",
-    "typescript": "^7.0.2"
+    "typescript": "5.9.3",
+    "vitest": "5.0.5"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.115.0",
