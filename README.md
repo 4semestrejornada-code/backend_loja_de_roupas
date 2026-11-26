@@ -17,7 +17,6 @@ Copy-Item .env.example .env
 |---|---|
 | `SUPABASE_URL` | URL do projeto Supabase |
 | `SUPABASE_SECRET_KEY` | Chave secreta do Supabase, usada pelo servidor |
-| `CATALOG_WRITE_PASSWORD` | Senha da API para clientes e pedidos e para edição do catálogo publicada na Vercel |
 | `PORT` | Porta do servidor. Padrão `3000` |
 
 Execute os scripts no SQL Editor do **projeto Supabase da loja de roupas**.
